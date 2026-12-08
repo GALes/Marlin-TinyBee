@@ -831,7 +831,7 @@
  * When set to any value below 255, enables a form of PWM to the bed that acts like a divider
  * so don't use it unless you are OK with PWM on your bed. (See the comment on enabling PIDTEMPBED)
  */
-#define MAX_BED_POWER 255 // limits duty cycle to bed; 255=full current
+#define MAX_BED_POWER 153 // limits duty cycle to bed; 255=full current (153 = 60%)
 
 /**
  * PID Bed Heating
