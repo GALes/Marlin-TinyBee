@@ -2589,6 +2589,9 @@
   //#define EEPROM_AUTO_INIT            // Init EEPROM automatically on any errors.
   //#define EEPROM_INIT_NOW             // Init EEPROM on first boot after a new build.
   //#define EEPROM_AUTOSAVE_AFTER 5000  // (ms) Save settings this long after they're edited on a supporting LCD, once not printing.
+  // TinyBee: the ESP32 NVS partition (20 KB) is nearly full of old ESP3D/WiFi keys and a 4 KB
+  // blob no longer fits, so M500 silently fails. 2 KB is enough for the ~774 bytes Marlin uses.
+  #define MARLIN_EEPROM_SIZE 0x800
 #endif
 
 // @section host
