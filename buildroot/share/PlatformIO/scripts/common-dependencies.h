@@ -49,6 +49,9 @@
 // platforms WIFISUPPORT just powers up an add-on module running its own firmware.
 #if defined(ARDUINO_ARCH_ESP32) && ANY(WIFISUPPORT, ESP3D_WIFISUPPORT)
   #define HAS_ESP32_WIFI
+  #if ENABLED(WIFISUPPORT)
+    #define HAS_ESP32_ASYNC_WIFI  // Marlin's own WiFi stack (ESP3DLib brings its own libraries)
+  #endif
 #endif
 
 #if ENABLED(DUET_SMART_EFFECTOR) && PIN_EXISTS(SMART_EFFECTOR_MOD)

@@ -44,6 +44,11 @@
   #include <esp3dlib.h>
 #endif
 
+#if ENABLED(CUSTOM_SD_ACCESS)
+  // True while ESP3DLib owns the SD card. Marlin must not mount it or use the shared SPI bus.
+  inline bool isSdUsed() { return esp3dlib.isSdUsed(); }
+#endif
+
 #include "FlushableHardwareSerial.h"
 
 // ------------------------

@@ -538,6 +538,9 @@ static MountState mount_state = MOUNT_IDLE;
 static MTimeout24 mount_settle_timer;
 
 void CardReader::mount(const bool alert/*=true*/) {
+  // ESP3DLib has the card. It remounts it with mount() when it's done.
+  if (TERN0(CUSTOM_SD_ACCESS, isSdUsed())) return;
+
   mount_state = MOUNT_IDLE; // Cancel mount_async()
   delay(5);
 
@@ -560,6 +563,9 @@ void CardReader::mount(const bool alert/*=true*/) {
  * Call on each idle() until it returns true. The result is then in isMounted().
  */
 bool CardReader::mount_async(const bool alert) {
+  // ESP3DLib has the card. Try again once it's released.
+  if (TERN0(CUSTOM_SD_ACCESS, isSdUsed())) return false;
+
   switch (mount_state) {
 
     case MOUNT_IDLE:
@@ -667,6 +673,9 @@ void CardReader::manage_media() {
     //if (!isFlashDriveSelected())
       media_driver_usbFlash.idle();
   #endif
+
+  // ESP3DLib has the card, so don't auto-mount or release it now
+  if (TERN0(CUSTOM_SD_ACCESS, isSdUsed())) return;
 
   // Prevent re-entry during Marlin::idle
   #if HAS_MULTI_VOLUME

@@ -35,6 +35,14 @@
   #define HAS_NATIVE_USB_SERIAL 1
 #endif
 
+// ESP3DLib 3.x shares the SD card with Marlin (ESP_SHARED_SD): it releases Marlin's
+// card to serve files over HTTP/WebDAV and remounts it when done. Marlin must then
+// leave the card and the shared SPI bus alone. See esp3dlib.isSdUsed().
+// Required by ESP3DLib 3.x, so it's enabled here even if Configuration_adv.h leaves it out.
+#if ALL(ESP3D_WIFISUPPORT, HAS_MEDIA) && DISABLED(CUSTOM_SD_ACCESS)
+  #define CUSTOM_SD_ACCESS
+#endif
+
 //
 // Board-specific options need to be defined before HAL.h
 //

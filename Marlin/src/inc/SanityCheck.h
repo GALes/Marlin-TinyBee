@@ -4564,6 +4564,10 @@ static_assert(_PLUS_TEST(3), "DEFAULT_MAX_ACCELERATION values must be positive."
   #error "ESP3D_WIFISUPPORT requires a serial port set to -3 (e.g., SERIAL_PORT_2 -3), which carries G-code from ESP3D to Marlin."
 #endif
 
+#if ENABLED(CUSTOM_SD_ACCESS) && DISABLED(ESP3D_WIFISUPPORT)
+  #error "CUSTOM_SD_ACCESS requires ESP3D_WIFISUPPORT."
+#endif
+
 // Only the native ESP32 WiFi needs credentials at compile time. An add-on module
 // on another board is brought up by esp_wifi_init() and configures itself.
 #if ALL(ARDUINO_ARCH_ESP32, WIFISUPPORT) && !(defined(WIFI_SSID) && defined(WIFI_PWD))

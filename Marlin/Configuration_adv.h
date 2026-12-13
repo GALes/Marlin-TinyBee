@@ -4718,6 +4718,7 @@
 
   #if ENABLED(ESP3D_WIFISUPPORT)
     #define WIFI_CUSTOM_COMMAND // Accept ESP3D '[ESP...]' commands from the host
+    #define CUSTOM_SD_ACCESS    // ESP3DLib 3.x: share the SD card with ESP3D (web/WebDAV). Required with SDSUPPORT.
   #endif
 
   /**
