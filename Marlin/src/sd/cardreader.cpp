@@ -1023,7 +1023,14 @@ void CardReader::openFileRead(const char * const path, const uint8_t subcall_typ
       SERIAL_ECHOLNPGM(STR_SD_FILE_SELECTED);
     }
 
-    selectFileByName(fname);
+    #if ENABLED(LONG_FILENAME_WRITE_SUPPORT)
+      // fname may be a long name, but selecting a file works with its DOS 8.3 name
+      char dosName[SHORT_FILENAME_BYTES];
+      myfile.getDosName(dosName);
+      selectFileByName(dosName);
+    #else
+      selectFileByName(fname);
+    #endif
     ui.set_status(longFilename[0] ? longFilename : fname);
   }
   else
