@@ -68,6 +68,15 @@
  *     T<time>  Elapsed time since start of print
  */
 void GcodeSuite::M24() {
+  #if ENABLED(CUSTOM_SD_ACCESS)
+    // ESP3DLib is using the card (web or WebDAV). Resuming now would unpark
+    // the nozzle with nothing to read. Ask to try again once it's released.
+    if (isSdUsed()) {
+      SERIAL_ECHO_MSG("SD card in use by WiFi. Resume again in a moment.");
+      return;
+    }
+  #endif
+
   // A UI that parked the nozzle on pause may need to unpark first
   if (TERN0(EXTENSIBLE_UI, ExtUI::onResumeRequest())) return;
 

@@ -833,9 +833,18 @@ void CardReader::manage_media() {
 void CardReader::release() {
   if (!flag.mounted) return;
 
+  // ESP3DLib takes the card (web or WebDAV) with the print paused: keep the
+  // paused file open so M24 resumes it after ESP3DLib remounts the card. While
+  // the card is unmounted Marlin won't read it (M23/M24 need it mounted).
+  // A file being written (M28, M928) is closed so it's left consistent.
+  const bool keep_paused_file = TERN0(CUSTOM_SD_ACCESS, isSdUsed()) && !isStillPrinting();
+
   // Card removed while printing? Abort!
   if (isStillPrinting())
     abortFilePrintSoon();
+  else if (keep_paused_file) {
+    if (flag.saving || flag.logging) closefile();
+  }
   else
     endFilePrintNow();
 

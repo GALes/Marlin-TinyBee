@@ -197,7 +197,13 @@ void MarlinHAL::idletask() {
   #if ALL(WIFISUPPORT, OTASUPPORT)
     OTA_handle();
   #endif
-  TERN_(ESP3D_WIFISUPPORT, esp3dlib.idletask());
+  #if ENABLED(ESP3D_WIFISUPPORT)
+    // ESP3DLib starts its task on the 4th call. After that its idletask() only
+    // sleeps 5 ms (Hal::wait), which would cap Marlin's loop at ~200 commands/s.
+    // ESP3DLib runs on core 0 and Marlin on core 1, so no yield is needed.
+    static uint8_t esp3d_calls = 0;
+    if (esp3d_calls < 5) { esp3d_calls++; esp3dlib.idletask(); }
+  #endif
 }
 
 uint8_t MarlinHAL::get_reset_source() {
@@ -239,6 +245,14 @@ int MarlinHAL::freeMemory() { return ESP.getFreeHeap(); }
   void MarlinHAL::watchdog_init() {
     esp_task_wdt_init(WDT_TIMEOUT_S, true);
     esp_task_wdt_add(nullptr);
+    #if ENABLED(ESP3D_WIFISUPPORT)
+      // The line above makes every watched task reset the chip, including core 0's
+      // idle task. ESP3D runs on core 0 and may keep it busy for seconds (e.g.,
+      // counting free clusters of a big SD card), which would reset the printer.
+      // Marlin's loop on core 1 stays watched, so heater safety is unchanged.
+      TaskHandle_t idle0 = xTaskGetIdleTaskHandleForCPU(0);
+      if (idle0 && esp_task_wdt_status(idle0) == ESP_OK) esp_task_wdt_delete(idle0);
+    #endif
   }
 
   // Reset watchdog.
