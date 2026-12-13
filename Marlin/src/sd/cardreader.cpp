@@ -537,7 +537,9 @@ enum MountState : uint8_t { MOUNT_IDLE, MOUNT_SETTLE, MOUNT_INIT, MOUNT_INIT_LCD
 static MountState mount_state = MOUNT_IDLE;
 static MTimeout24 mount_settle_timer;
 
-void CardReader::mount(const bool alert/*=true*/) {
+void CardReader::mount() { mount(true); }
+
+void CardReader::mount(const bool alert) {
   // ESP3DLib has the card. It remounts it with mount() when it's done.
   if (TERN0(CUSTOM_SD_ACCESS, isSdUsed())) return;
 

@@ -183,7 +183,8 @@ public:
   static bool isInserted() { return isFlashDriveInserted() || isSDCardInserted(); }
 
   // Mount and release physical media
-  static void mount(const bool alert=true);
+  static void mount(const bool alert);
+  static void mount();  // Same as mount(true). Out-of-line so ESP3DLib can link to it.
   static void release();
 
   static bool isMounted() { return flag.mounted; }
