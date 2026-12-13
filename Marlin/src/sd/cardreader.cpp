@@ -935,6 +935,18 @@ void CardReader::getAbsFilenameInCWD(char *dst) {
 //
 void openFailed(const char * const fname) {
   SERIAL_ECHOLNPGM(STR_SD_OPEN_FILE_FAIL, fname, ".");
+  #if ENABLED(LONG_FILENAME_WRITE_SUPPORT)
+    // Say why, when it can be told from the name
+    const char * const base = strrchr(fname, '/');
+    const char * const name = base ? base + 1 : fname;
+    const size_t len = strlen(name);
+    if (len > LONG_FILENAME_CHARS)
+      SERIAL_ECHO_MSG("Name too long: ", uint16_t(len), " characters, the maximum is ", uint16_t(LONG_FILENAME_CHARS));
+    else if (strpbrk(name, "|<>^+=?[];:,*\"\\"))
+      SERIAL_ECHO_MSG("Name has a character that is not allowed: | < > ^ + = ? [ ] ; : , * \" \\");
+    else
+      SERIAL_ECHO_MSG("File not found, card busy (WiFi) or not mounted");
+  #endif
 }
 
 //
