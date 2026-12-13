@@ -3557,10 +3557,13 @@
 #endif
 
 // Number of VFAT entries used. Each entry has 13 UTF-16 characters
-#if ANY(SCROLL_LONG_FILENAMES, HAS_DWIN_E3V2, TFT_COLOR_UI, DGUS_LCD_UI_CREALITY_TOUCH)
-  #define VFAT_ENTRIES_LIMIT 5
-#else
-  #define VFAT_ENTRIES_LIMIT 2
+// (can be set in Configuration_adv.h)
+#ifndef VFAT_ENTRIES_LIMIT
+  #if ANY(SCROLL_LONG_FILENAMES, HAS_DWIN_E3V2, TFT_COLOR_UI, DGUS_LCD_UI_CREALITY_TOUCH)
+    #define VFAT_ENTRIES_LIMIT 5
+  #else
+    #define VFAT_ENTRIES_LIMIT 2
+  #endif
 #endif
 #define MAX_VFAT_ENTRIES 20 // by VFAT specs to fit LFN of length 255
 

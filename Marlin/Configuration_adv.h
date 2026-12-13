@@ -1987,6 +1987,10 @@
 
   #define SCROLL_LONG_FILENAMES         // Scroll long filenames in the SD card menu
 
+  // Longest long filename Marlin can open: 13 characters per VFAT entry (default 5 = 65, too short
+  // for descriptive slicer names). 7 entries = 91 characters, the most that M23 fits in MAX_CMD_SIZE 96.
+  #define VFAT_ENTRIES_LIMIT 7
+
   //#define SD_ABORT_NO_COOLDOWN          // Leave the heaters on after Stop Print (not recommended!)
 
   /**
