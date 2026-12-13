@@ -4677,7 +4677,7 @@
  * Marlin's own WiFi on an ESP32 build. ESP3D_WIFISUPPORT is ESP32 only.
  */
 //#define WIFISUPPORT         // Marlin embedded WiFi management. Not needed for simple WiFi serial port.
-//#define ESP3D_WIFISUPPORT   // ESP3D Library WiFi management (https://github.com/luc-github/ESP3DLib)
+#define ESP3D_WIFISUPPORT   // ESP3D Library WiFi management (https://github.com/luc-github/ESP3DLib)
 
 #if ANY(WIFISUPPORT, ESP3D_WIFISUPPORT)
   /**
@@ -4712,12 +4712,12 @@
      * own firmware, so neither option has any effect there.
      * With ESP3D_WIFISUPPORT these enable the ESP3D web interface and ESP3D OTA updates.
      */
-    //#define WEBSUPPORT          // Start a webserver (which may include auto-discovery) using SPIFFS
+    #define WEBSUPPORT          // Start a webserver (which may include auto-discovery) using SPIFFS
     //#define OTASUPPORT          // Support over-the-air firmware updates
   #endif
 
   #if ENABLED(ESP3D_WIFISUPPORT)
-    //#define WIFI_CUSTOM_COMMAND // Accept ESP3D '[ESP...]' commands from the host
+    #define WIFI_CUSTOM_COMMAND // Accept ESP3D '[ESP...]' commands from the host
   #endif
 
   /**
