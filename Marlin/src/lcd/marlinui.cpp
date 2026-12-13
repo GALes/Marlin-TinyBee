@@ -427,6 +427,7 @@ void MarlinUI::init() {
 
     #if MARLINUI_SCROLL_NAME
       static uint8_t filename_scroll_pos, filename_scroll_max;
+      static screenFunc_t prompt_scroll_screen = nullptr;
     #endif
 
     const char * MarlinUI::scrolled_filename(CardReader &theCard, const uint8_t maxlen, const bool doScroll) {
@@ -543,6 +544,20 @@ void MarlinUI::init() {
           row = LCD_HEIGHT > 3 ? 1 : 0;
         }
         if (LCD_HEIGHT >= 8) row = LCD_HEIGHT / 2 - 2;
+        #if MARLINUI_SCROLL_NAME
+          // A long string (e.g., a file name) scrolls on a single line instead of wrapping over the buttons
+          if (string && utf8_strlen(string) > LCD_WIDTH) {
+            wrap_string_P(col, row, FTOP(fpre), true);
+            if (col) { col = 0; row++; }
+            filename_scroll_max = utf8_strlen(string) - LCD_WIDTH;
+            prompt_scroll_screen = currentScreen;
+            if (filename_scroll_pos > filename_scroll_max) filename_scroll_pos = 0;
+            SETCURSOR(0, row);
+            lcd_put_u8str_max(string + TERN(UTF_FILENAME_SUPPORT, utf8_byte_pos_by_char_num(string, filename_scroll_pos), filename_scroll_pos), LCD_WIDTH * (MENU_FONT_WIDTH));
+            return;
+          }
+          prompt_scroll_screen = nullptr;
+        #endif
         wrap_string_P(col, row, FTOP(fpre), true);
         if (string) {
           if (col) { col = 0; row++; } // Move to the start of the next line
@@ -1195,8 +1210,9 @@ void MarlinUI::init() {
       #if MARLINUI_SCROLL_NAME
         // If scrolling of long file names is enabled and we are in the sd card menu,
         // cause a refresh to occur until all the text has scrolled into view.
-        if (currentScreen == menu_file_selector && filename_scroll_max && !lcd_status_update_delay--) {
-          lcd_status_update_delay = ++filename_scroll_pos >= filename_scroll_max ? 12 : 4; // Long delay at end and start
+        if ((currentScreen == menu_file_selector || (prompt_scroll_screen && currentScreen == prompt_scroll_screen)) && filename_scroll_max && !lcd_status_update_delay--) {
+          // Long delay at end and start. The print confirmation scrolls faster than the file list.
+          lcd_status_update_delay = ++filename_scroll_pos >= filename_scroll_max ? 12 : (currentScreen == menu_file_selector ? 4 : 1);
           if (filename_scroll_pos > filename_scroll_max) filename_scroll_pos = 0;
           refresh(LCDVIEW_REDRAW_NOW);
           TERN_(HAS_MARLINUI_U8GLIB, drawing_screen = false);
